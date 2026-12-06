@@ -2,21 +2,35 @@ from gates import INV, NAND, NOR, Branch
 from forward import path_calculations
 from backward import backward_pass
 
-# GLOBAL PARAMETERS
-load_capacitance = 45
 
-# DESIGN 1
-
-
-path  = [INV(), INV(), INV()]
-branch1 = Branch(path = [INV()], start=1, end=2)
-branch2 = Branch(path = [INV()], start=1, end=2)
-branches = [branch1, branch2]
+# DESIGN 0: TEST
+load_capacitance = 20
+path  = [INV(), NOR(), NAND(), INV()]
+branches = []
 
 print("-- FORWARD PASS --")
 f_hat = path_calculations(path, load_capacitance, verbose=True, plot=False, branches=branches)
+
 print("-- BACKWARD PASS --")
 backward_pass(path, load_capacitance, f_hat)
+
+
+# GLOBAL PARAMETERS
+load_capacitance = 90
+
+# DESIGN 1: XNOR CIRCUIT
+print("\n\n\nDesign 1: XNOR")
+path = [INV(), INV(), NAND(), INV(), NOR(), INV(), INV(), NAND(), INV(), NOR()]
+branch1 = Branch([NAND(), INV()], 1, 4)
+branches = [branch1]
+
+print("-- FORWARD PASS --")
+f_hat = path_calculations(path, load_capacitance, verbose=True, plot=True, branches=branches)
+
+print("-- BACKWARD PASS --")
+backward_pass(path, load_capacitance, f_hat)
+
+
 
 
 

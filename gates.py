@@ -7,15 +7,19 @@ class INV():
         self.output_cap = 1
 
 
-class NAND():
-    def __init__(self, inputs=2, scale=1):
+class NAND:
+    def __init__(self, input_cap=None, inputs=2, scale=1):
         self.inputs = inputs
         self.scale = scale
-        self.input_cap = (inputs+2)
+        self.input_cap = self.define_input_cap(input_cap, inputs)
         self.output_cap = 2
-        self.logical_effort = (inputs+2)/3
+        self.logical_effort = self.input_cap / 3
         self.parasitic_delay = inputs
 
+    def define_input_cap(self, input_cap, inputs):
+        if input_cap is None:
+            return inputs + 2
+        return input_cap
 
 
 class NOR():

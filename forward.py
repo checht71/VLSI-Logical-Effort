@@ -52,9 +52,10 @@ def plot_data(data, title, ylabel):
     plt.show()
 
 
-def path_calculations(path, load_capacitance, verbose=False, plot=False, branches=0):
+def path_calculations(path, load_capacitance, verbose=False, plot=False, branches=[]):
     number_of_stages = len(path)
-    if branches != 0:
+    print(f"Number of Stages: {number_of_stages}")
+    if branches != []:
         branching_efforts = []
         for branch in branches:
             branching_efforts.append(calculate_branching_effort(path, branch))
@@ -64,7 +65,7 @@ def path_calculations(path, load_capacitance, verbose=False, plot=False, branche
 
     path_logical_effort = calculate_path_logical_effort(path, plot)
     path_parasitic_delay = calculate_path_parastitic_delay(path)
-    path_electrical_effort = calculate_path_electrical_effort(path[0], load_capacitance)
+    path_electrical_effort = 2 # calculate_path_electrical_effort(path[0], load_capacitance)
     path_effort = calculate_path_effort(path_logical_effort, path_electrical_effort)
     minimum_delay = calculate_minimum_delay(path_effort, number_of_stages)
     path_delay  = calculate_path_delay(minimum_delay, path_parasitic_delay, number_of_stages)
