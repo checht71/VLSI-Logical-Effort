@@ -1,6 +1,8 @@
 from math import prod
 import matplotlib.pyplot as plt
 
+# -- Minimum Path Delay -- 
+
 def calculate_path_logical_effort(stages, plot): # G
     logical_efforts = [stage.logical_effort for stage in stages]
     if plot:
@@ -36,12 +38,37 @@ def calculate_path_effort(path_logical_effort, path_electrical_effort, path_bran
     return path_logical_effort * path_electrical_effort * path_branching_effort
 
 
-def calculate_minimum_delay(path_effort, stages): # f^
+def calculate_best_stage_effort(path_effort, stages): # f^
     return path_effort**(1/stages)
 
 
-def calculate_path_delay(minimum_delay, parasitic_delay, stages):
+def calculate_min_path_delay(minimum_delay, parasitic_delay, stages):
     return stages*minimum_delay + parasitic_delay
+
+# -- Actual Path Delay -- 
+
+def calculate_electrical_effort_local(path, branches):
+    """ Sets the electrical effort of each stage class based on surrounding gates
+    and internal input capaciatance. Can only handle up to one branch at a time"""
+    
+    branch_start_nodes = [branch.start for branch in branches]
+    branch_end_nodes = [branch.end for branch in branches]
+
+    for i, stage in enumerate(path):
+        if i in branch_start_nodes: # Branch starts at node  i
+            gate_index = branch_start_nodes.index(i)
+            stage.electrical_effort = (path[i+1].input_cap+branches.path[gate_index])/stage.input_cap
+        elif i in branch_end_nodes: # Branch terminates at node i
+            gate_index = branch_end_nodes.index(i)
+            stage.electrical_effort = path[i+1].input_cap/(stage.input_cap+branches.path[gate_index])
+        else: # No branches
+            stage.electrical_effort = path[i+1].input_cap/stage.input_cap
+
+
+
+def calculate_path_delay_actual(stages):
+    delays = [stage.delay for stage in stages]
+    return sum(delays)
 
 def plot_data(data, title, ylabel):
     plt.plot(data)
@@ -50,6 +77,8 @@ def plot_data(data, title, ylabel):
     plt.ylabel(ylabel)
     plt.grid(True)
     plt.show()
+
+
 
 
 def path_calculations(path, load_capacitance, verbose=False, plot=False, branches=[]):
@@ -67,16 +96,16 @@ def path_calculations(path, load_capacitance, verbose=False, plot=False, branche
     path_parasitic_delay = calculate_path_parastitic_delay(path)
     path_electrical_effort = 2 # calculate_path_electrical_effort(path[0], load_capacitance)
     path_effort = calculate_path_effort(path_logical_effort, path_electrical_effort)
-    minimum_delay = calculate_minimum_delay(path_effort, number_of_stages)
-    path_delay  = calculate_path_delay(minimum_delay, path_parasitic_delay, number_of_stages)
+    best_stage_effort = calculate_best_stage_effort(path_effort, number_of_stages)
+    minimum_path_delay  = calculate_min_path_delay(best_stage_effort, path_parasitic_delay, number_of_stages)
 
     if verbose:
         print(f"Path Logical Effort: {path_logical_effort}")
         print(f"Path Parasitic Delay: {path_parasitic_delay}")
         print(f"Path Electrical Effort: {path_electrical_effort}")
         print(f"Path Effort: {path_effort}")
-        print(f"Path Minimum Delay: {minimum_delay}")
-        print(f"Path Delay: {path_delay}")
+        print(f"Path Best Stage Effort: {best_stage_effort}")
+        print(f"Minimum Path Delay: {minimum_path_delay}")
     
-    return minimum_delay
+    return best_stage_effort
 

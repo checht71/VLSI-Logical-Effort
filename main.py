@@ -3,18 +3,24 @@ from forward import path_calculations
 from backward import backward_pass
 
 
+def perform_calculations(path, load_capacitance, verbose=True, plot=False, branches=[], epochs=1):
+    for epoch in range(epochs):
+        print(f"\n\nPass: {epoch+1}")
+        print("\n-- FORWARD PASS --")
+        f_hat = path_calculations(path, load_capacitance, verbose, plot, branches)
+
+        print("\n-- BACKWARD PASS --")
+        backward_pass(path, load_capacitance, f_hat)
+
+
 # DESIGN 0: TEST
 load_capacitance = 20
 path  = [INV(), NOR(), NAND(), INV()]
 branches = []
 
-print("-- FORWARD PASS --")
-f_hat = path_calculations(path, load_capacitance, verbose=True, plot=False, branches=branches)
+perform_calculations(path, load_capacitance, branches=branches, epochs=1)
 
-print("-- BACKWARD PASS --")
-backward_pass(path, load_capacitance, f_hat)
-
-
+exit()
 # GLOBAL PARAMETERS
 load_capacitance = 90
 

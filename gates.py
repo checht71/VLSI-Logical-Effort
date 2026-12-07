@@ -1,25 +1,36 @@
 class INV():
+
+    PMOS_DEFAULT = 2
+    NMOS_DEFAULT = 1
+    LOGICAL_EFFORT_DEFAULT = 1
+    INPUT_CAP_DEFAULT = 2
+
     def __init__(self, scale=1):
         self.scale = scale
+        self.input_cap = self.PMOS_DEFAULT
+        self.output_cap = self.NMOS_DEFAULT
         self.logical_effort = 1
         self.parasitic_delay = 1
-        self.input_cap = 2
-        self.output_cap = 1
+        self.pmos_size = self.PMOS_DEFAULT
+        self.nmos_size = self.NMOS_DEFAULT
+        self.delay = None
+        self.electrical_effort = 1
+    
+    def calculate_new_size(new_cin):
+        self.scale = new_cin/(NMOS_DEFAULT  + PMOS_DEFAULT)
+        self.pmos_size = PMOS_DEFAULT * self.scale
+        self.nmos_size = NMOS_DEFAULT * self.scale
+        self.input_cap = new_cin
 
 
 class NAND:
     def __init__(self, input_cap=None, inputs=2, scale=1):
         self.inputs = inputs
         self.scale = scale
-        self.input_cap = self.define_input_cap(input_cap, inputs)
+        self.input_cap = inputs + 2
         self.output_cap = 2
-        self.logical_effort = self.input_cap / 3
+        self.logical_effort = (inputs + 2) / 3
         self.parasitic_delay = inputs
-
-    def define_input_cap(self, input_cap, inputs):
-        if input_cap is None:
-            return inputs + 2
-        return input_cap
 
 
 class NOR():
